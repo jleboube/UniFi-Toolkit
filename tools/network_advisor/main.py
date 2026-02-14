@@ -10,6 +10,7 @@ import logging
 from tools.network_advisor import __version__
 from tools.network_advisor.routers import advisor
 from tools.network_advisor.routers import floorplan
+from tools.network_advisor.routers import diagnostics
 
 logger = logging.getLogger(__name__)
 
@@ -38,6 +39,7 @@ def create_app() -> FastAPI:
     # Include API routers
     app.include_router(advisor.router)
     app.include_router(floorplan.router)
+    app.include_router(diagnostics.router)
 
     @app.get("/")
     async def index(request: Request):

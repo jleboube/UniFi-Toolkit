@@ -50,9 +50,25 @@ function advisor() {
         explaining: false,
         explanation: '',
 
+        // Diagnostics state
+        diagOpen: false,
+        diagSelectedMac: '',
+        diagHours: 24,
+        diagClients: [],
+        diagResult: null,      // DiagnosticsResponse
+        diagLoading: false,
+        diagTimeline: [],
+        diagTimelineTotal: 0,
+        diagTimelineHasMore: false,
+        diagTimelineOffset: 0,
+        diagTimelineLoading: false,
+        syslogStatus: { running: false, enabled: true, port: 5514, received: 0, parsed: 0, errors: 0 },
+
         async init() {
             await this.loadProfile();
             await this.loadFloors();
+            await this.loadSyslogStatus();
+            await this.loadDiagClients();
         },
 
         // --- Computed helpers ---
@@ -622,6 +638,94 @@ function advisor() {
 
         floorTabLabel(floor) {
             return floor.floor_label || `Floor ${floor.floor_number}`;
+        },
+
+        // --- Diagnostics ---
+
+        async loadSyslogStatus() {
+            try {
+                const resp = await fetch('/advisor/api/advisor/diagnostics/status');
+                if (resp.ok) {
+                    this.syslogStatus = await resp.json();
+                }
+            } catch (e) {
+                console.error('Failed to load syslog status:', e);
+            }
+        },
+
+        async loadDiagClients() {
+            try {
+                const resp = await fetch(`/advisor/api/advisor/diagnostics/clients?hours=${this.diagHours}`);
+                if (resp.ok) {
+                    this.diagClients = await resp.json();
+                }
+            } catch (e) {
+                console.error('Failed to load diag clients:', e);
+            }
+            await this.loadSyslogStatus();
+        },
+
+        async runDiagnose() {
+            if (!this.diagSelectedMac) return;
+            this.diagLoading = true;
+            this.diagResult = null;
+            this.diagTimeline = [];
+            this.diagTimelineOffset = 0;
+            try {
+                const resp = await fetch(
+                    `/advisor/api/advisor/diagnostics/diagnose?client_mac=${encodeURIComponent(this.diagSelectedMac)}&hours=${this.diagHours}`
+                );
+                if (resp.ok) {
+                    this.diagResult = await resp.json();
+                }
+            } catch (e) {
+                console.error('Diagnose failed:', e);
+            } finally {
+                this.diagLoading = false;
+            }
+            await this.loadTimeline();
+        },
+
+        async loadTimeline() {
+            if (!this.diagSelectedMac) return;
+            this.diagTimelineLoading = true;
+            try {
+                const resp = await fetch(
+                    `/advisor/api/advisor/diagnostics/events?client_mac=${encodeURIComponent(this.diagSelectedMac)}&hours=${this.diagHours}&limit=50&offset=${this.diagTimelineOffset}`
+                );
+                if (resp.ok) {
+                    const data = await resp.json();
+                    if (this.diagTimelineOffset === 0) {
+                        this.diagTimeline = data.events;
+                    } else {
+                        this.diagTimeline = this.diagTimeline.concat(data.events);
+                    }
+                    this.diagTimelineTotal = data.total;
+                    this.diagTimelineHasMore = data.has_more;
+                }
+            } catch (e) {
+                console.error('Failed to load timeline:', e);
+            } finally {
+                this.diagTimelineLoading = false;
+            }
+        },
+
+        async loadMoreTimeline() {
+            this.diagTimelineOffset += 50;
+            await this.loadTimeline();
+        },
+
+        formatTime(isoStr) {
+            if (!isoStr) return '';
+            try {
+                const d = new Date(isoStr);
+                return d.toLocaleString(undefined, {
+                    month: 'short', day: 'numeric',
+                    hour: '2-digit', minute: '2-digit', second: '2-digit',
+                });
+            } catch (e) {
+                return isoStr;
+            }
         },
     };
 }

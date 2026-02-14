@@ -760,6 +760,171 @@ body {
 }
 
 /* ============================================
+   Diagnostics
+   ============================================ */
+
+/* Syslog status dot in card header */
+.syslog-dot {
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    margin-left: 0.25rem;
+    vertical-align: middle;
+}
+.syslog-dot.online { background: var(--success); }
+.syslog-dot.offline { background: var(--text-muted); }
+
+.diag-stat {
+    font-size: 0.8rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+
+.diag-setup-hint {
+    background: rgba(59, 130, 246, 0.06);
+    border: 1px solid rgba(59, 130, 246, 0.15);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 0.85rem;
+    color: var(--text-secondary);
+    margin-bottom: 1rem;
+    line-height: 1.6;
+}
+.diag-setup-hint code {
+    background: var(--surface-alt);
+    padding: 0.1rem 0.3rem;
+    border-radius: 4px;
+    font-size: 0.8rem;
+}
+
+/* Controls row */
+.diag-controls {
+    display: flex;
+    gap: 1rem;
+    margin-bottom: 1rem;
+    flex-wrap: wrap;
+    align-items: flex-start;
+}
+.diag-controls .form-group {
+    min-width: 160px;
+    flex: 1;
+}
+
+/* Summary chips */
+.diag-summary-chips {
+    display: flex;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+    margin-bottom: 1rem;
+}
+.diag-chip {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0.5rem 0.75rem;
+    border-radius: 8px;
+    background: var(--surface-alt);
+    border: 1px solid var(--border-color);
+    min-width: 70px;
+    transition: border-color 0.2s;
+}
+.diag-chip.active { border-color: var(--success); }
+.diag-chip.warn { border-color: var(--warning); }
+.diag-chip.error { border-color: var(--error); }
+
+.diag-chip-val {
+    font-size: 1.25rem;
+    font-weight: 700;
+}
+.diag-chip.active .diag-chip-val { color: var(--success); }
+.diag-chip.warn .diag-chip-val { color: var(--warning); }
+.diag-chip.error .diag-chip-val { color: var(--error); }
+
+.diag-chip-lbl {
+    font-size: 0.7rem;
+    color: var(--text-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+/* Issues list */
+.diag-issues {
+    margin-bottom: 1rem;
+}
+
+/* Timeline */
+.diag-timeline {
+    margin-top: 1rem;
+}
+.diag-timeline-title {
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--text-muted);
+    margin-bottom: 0.75rem;
+}
+.timeline-item {
+    display: flex;
+    gap: 0.75rem;
+    padding: 0.5rem 0;
+    border-left: 2px solid var(--border-color);
+    margin-left: 6px;
+    padding-left: 1rem;
+    position: relative;
+}
+.timeline-dot {
+    position: absolute;
+    left: -6px;
+    top: 0.65rem;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--text-muted);
+    flex-shrink: 0;
+}
+.timeline-dot.dot-association { background: var(--success); }
+.timeline-dot.dot-disassociation { background: var(--error); }
+.timeline-dot.dot-auth_failure { background: var(--error); }
+.timeline-dot.dot-roaming { background: var(--warning); }
+.timeline-dot.dot-dhcp { background: var(--info); }
+.timeline-dot.dot-radio_change { background: var(--accent-color); }
+.timeline-dot.dot-system { background: var(--text-muted); }
+
+.timeline-body {
+    flex: 1;
+    min-width: 0;
+}
+.timeline-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+.timeline-type {
+    font-weight: 600;
+    font-size: 0.85rem;
+    text-transform: capitalize;
+}
+.timeline-time {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    white-space: nowrap;
+}
+.timeline-detail {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+    margin-top: 0.15rem;
+    word-break: break-word;
+}
+.timeline-meta {
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    margin-top: 0.15rem;
+}
+
+/* ============================================
    Footer
    ============================================ */
 .page-footer {

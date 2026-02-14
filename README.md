@@ -1,4 +1,4 @@
-# UI Toolkit
+# UniFi Toolkit
 
 A comprehensive suite of tools for UniFi network management and monitoring.
 
@@ -46,9 +46,6 @@ Real-time network monitoring dashboard.
 
 <img width="1895" height="957" alt="image" src="https://github.com/user-attachments/assets/ca6f0df5-8657-4c2a-ad16-8807aa21bcac" />
 
-### UI Product Selector *(External)*
-Build the perfect UniFi network at [uiproductselector.com](https://uiproductselector.com)
-
 ---
 
 ## Quick Start
@@ -66,7 +63,7 @@ No authentication, access via `http://localhost:8000`
 
 ```bash
 # Clone and setup
-git clone https://github.com/Crosstalk-Solutions/unifi-toolkit.git
+git clone https://github.com/muscl3n3rd/unifi-toolkit.git
 cd unifi-toolkit
 ./setup.sh  # Select 1 for Local
 
@@ -84,7 +81,7 @@ Authentication enabled, HTTPS with Let's Encrypt via Caddy
 
 ```bash
 # Clone and setup
-git clone https://github.com/Crosstalk-Solutions/unifi-toolkit.git
+git clone https://github.com/muscl3n3rd/unifi-toolkit.git
 cd unifi-toolkit
 ./setup.sh  # Select 2 for Production
 # Enter: domain name, admin username, password
@@ -250,7 +247,7 @@ Never expose UniFi controllers via port forwarding
 
 ```bash
 # Clone repository
-git clone https://github.com/Crosstalk-Solutions/unifi-toolkit.git
+git clone https://github.com/muscl3n3rd/unifi-toolkit.git
 cd unifi-toolkit
 
 # Create virtual environment (Python 3.9-3.12 only, NOT 3.13+)
@@ -329,23 +326,14 @@ pytest tests/ --cov=shared --cov=app -v
 
 ## Support
 
-- **Community**: [#unifi-toolkit on Discord](https://discord.com/invite/crosstalksolutions)
-- **Issues**: [GitHub Issues](https://github.com/Crosstalk-Solutions/unifi-toolkit/issues)
+- **Issues**: [GitHub Issues](https://github.com/muscl3n3rd/unifi-toolkit/issues)
 - **Documentation**: [docs/](docs/)
 
 ### Buy Me a Coffee
 
-If you find UI Toolkit useful, consider supporting development:
+If you find UniFi Toolkit useful, consider supporting development:
 
-[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/crosstalk)
-
----
-
-## Credits
-
-Developed by [Crosstalk Solutions](https://www.crosstalksolutions.com/)
-
-- YouTube: [@CrosstalkSolutions](https://www.youtube.com/@CrosstalkSolutions)
+<a href="https://www.buymeacoffee.com/muscl3n3rd" target="_blank"><img src="https://cdn.buymeacoffee.com/buttons/v2/default-yellow.png" alt="Buy Me A Coffee" height="40"></a>
 
 ---
 

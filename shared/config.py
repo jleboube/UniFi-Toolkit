@@ -35,6 +35,11 @@ class ToolkitSettings(BaseSettings):
     # Tool-specific settings
     stalker_refresh_interval: int = 60
 
+    # Syslog settings (Network Advisor Diagnostics)
+    syslog_enabled: bool = True
+    syslog_port: int = 5514
+    syslog_retention_days: int = 7
+
     # LLM settings (Ollama via OpenAI-compatible API)
     llm_base_url: str = "http://host.docker.internal:11434/v1"
     llm_model: str = "deepseek-r1:8b"

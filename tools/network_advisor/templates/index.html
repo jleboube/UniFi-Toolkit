@@ -393,6 +393,146 @@
             </template>
         </div>
 
+        <!-- Diagnostics Card -->
+        <div class="card">
+            <div class="card-header" @click="diagOpen = !diagOpen">
+                <h2>
+                    Diagnostics
+                    <span class="syslog-dot" :class="syslogStatus.running ? 'online' : 'offline'"
+                          :title="syslogStatus.running ? 'Syslog listening on port ' + syslogStatus.port : 'Syslog server not running'"></span>
+                </h2>
+                <div class="floorplan-header-actions">
+                    <span class="diag-stat" x-show="syslogStatus.running" x-text="syslogStatus.received + ' events'"></span>
+                    <button class="card-toggle" :class="{ open: diagOpen }">&#9660;</button>
+                </div>
+            </div>
+
+            <div class="card-body" x-show="diagOpen" x-transition>
+                <!-- Not enabled -->
+                <template x-if="!syslogStatus.enabled">
+                    <div class="empty-state">
+                        <p>Syslog receiver is disabled. Set <code>SYSLOG_ENABLED=true</code> in your <code>.env</code> file.</p>
+                    </div>
+                </template>
+
+                <!-- Enabled content -->
+                <template x-if="syslogStatus.enabled">
+                    <div>
+                        <!-- Setup hint when no events -->
+                        <template x-if="syslogStatus.received === 0">
+                            <div class="diag-setup-hint">
+                                Point your UniFi Controller's <strong>Remote Logging</strong> to this server on UDP port <strong x-text="syslogStatus.port"></strong>.
+                                <br><small>Settings &rarr; System &rarr; Remote Logging &rarr; Syslog Server</small>
+                            </div>
+                        </template>
+
+                        <!-- Device picker + time window -->
+                        <div class="diag-controls">
+                            <div class="form-group">
+                                <label for="diag-client">Client Device</label>
+                                <select id="diag-client" x-model="diagSelectedMac" @change="runDiagnose()">
+                                    <option value="">-- Select a client --</option>
+                                    <template x-for="mac in diagClients" :key="mac">
+                                        <option :value="mac" x-text="mac"></option>
+                                    </template>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label for="diag-hours">Time Window</label>
+                                <select id="diag-hours" x-model.number="diagHours" @change="if (diagSelectedMac) runDiagnose()">
+                                    <option value="6">Last 6 hours</option>
+                                    <option value="24">Last 24 hours</option>
+                                    <option value="72">Last 3 days</option>
+                                    <option value="168">Last 7 days</option>
+                                </select>
+                            </div>
+                            <div class="form-group" style="align-self: flex-end;">
+                                <button class="btn btn-accent btn-sm" @click="loadDiagClients()" :disabled="diagLoading">
+                                    Refresh
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Summary chips -->
+                        <template x-if="diagResult">
+                            <div class="diag-summary-chips">
+                                <div class="diag-chip" :class="diagResult.summary.association > 0 ? 'active' : ''">
+                                    <span class="diag-chip-val" x-text="diagResult.summary.association"></span>
+                                    <span class="diag-chip-lbl">Assoc</span>
+                                </div>
+                                <div class="diag-chip" :class="diagResult.summary.disassociation > 0 ? 'warn' : ''">
+                                    <span class="diag-chip-val" x-text="diagResult.summary.disassociation"></span>
+                                    <span class="diag-chip-lbl">Disassoc</span>
+                                </div>
+                                <div class="diag-chip" :class="diagResult.summary.auth_failure > 0 ? 'error' : ''">
+                                    <span class="diag-chip-val" x-text="diagResult.summary.auth_failure"></span>
+                                    <span class="diag-chip-lbl">Auth Fail</span>
+                                </div>
+                                <div class="diag-chip" :class="diagResult.summary.roaming > 0 ? 'warn' : ''">
+                                    <span class="diag-chip-val" x-text="diagResult.summary.roaming"></span>
+                                    <span class="diag-chip-lbl">Roam</span>
+                                </div>
+                                <div class="diag-chip" :class="diagResult.summary.dhcp > 0 ? 'active' : ''">
+                                    <span class="diag-chip-val" x-text="diagResult.summary.dhcp"></span>
+                                    <span class="diag-chip-lbl">DHCP</span>
+                                </div>
+                            </div>
+                        </template>
+
+                        <!-- Issues list -->
+                        <template x-if="diagResult && diagResult.issues.length > 0">
+                            <div class="diag-issues">
+                                <template x-for="issue in diagResult.issues" :key="issue.title">
+                                    <div class="rec-item" :class="issue.severity">
+                                        <span class="rec-badge" :class="issue.severity" x-text="issue.severity"></span>
+                                        <div class="rec-content">
+                                            <div class="rec-title" x-text="issue.title"></div>
+                                            <div class="rec-detail" x-text="issue.detail"></div>
+                                        </div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+
+                        <!-- Event timeline -->
+                        <template x-if="diagTimeline.length > 0">
+                            <div class="diag-timeline">
+                                <div class="diag-timeline-title">Event Timeline</div>
+                                <template x-for="evt in diagTimeline" :key="evt.id">
+                                    <div class="timeline-item">
+                                        <span class="timeline-dot" :class="'dot-' + evt.event_type"></span>
+                                        <div class="timeline-body">
+                                            <div class="timeline-head">
+                                                <span class="timeline-type" x-text="evt.event_type.replace('_', ' ')"></span>
+                                                <span class="timeline-time" x-text="formatTime(evt.event_time)"></span>
+                                            </div>
+                                            <div class="timeline-detail" x-text="evt.detail"></div>
+                                            <div class="timeline-meta" x-show="evt.device_name">
+                                                <span x-text="evt.device_name"></span>
+                                                <span x-show="evt.reason_code !== null"> &middot; reason <span x-text="evt.reason_code"></span></span>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </template>
+                                <template x-if="diagTimelineHasMore">
+                                    <button class="btn btn-primary btn-sm" style="margin-top: 0.5rem;" @click="loadMoreTimeline()" :disabled="diagTimelineLoading">
+                                        Load More
+                                    </button>
+                                </template>
+                            </div>
+                        </template>
+
+                        <!-- Empty state -->
+                        <template x-if="!diagResult && !diagLoading && diagClients.length === 0 && syslogStatus.received > 0">
+                            <div class="empty-state">
+                                <p>No client events found. Events may only contain system or radio messages.</p>
+                            </div>
+                        </template>
+                    </div>
+                </template>
+            </div>
+        </div>
+
         <footer class="page-footer">
             Network Advisor v{{ version }}
         </footer>

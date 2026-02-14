@@ -23,7 +23,7 @@ from shared.config import get_settings
 from shared.models.unifi_config import UniFiConfig
 from tools.wifi_stalker.database import TrackedDevice, ConnectionHistory, WebhookConfig, HourlyPresence
 from tools.threat_watch.database import ThreatEvent, ThreatWebhookConfig
-from tools.network_advisor.database import EnvironmentProfile, AdvisorFloorplan, AdvisorApPlacement, AdvisorRecommendedPlacement
+from tools.network_advisor.database import EnvironmentProfile, AdvisorFloorplan, AdvisorApPlacement, AdvisorRecommendedPlacement, SyslogEvent
 
 # This is the Alembic Config object, which provides
 # access to the values within the .ini file in use.

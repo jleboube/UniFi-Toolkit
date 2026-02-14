@@ -22,6 +22,7 @@ from tools.threat_watch.scheduler import start_scheduler as start_threat_schedul
 from tools.network_pulse.main import create_app as create_pulse_app
 from tools.network_pulse.scheduler import start_scheduler as start_pulse_scheduler, stop_scheduler as stop_pulse_scheduler
 from tools.network_advisor.main import create_app as create_advisor_app
+from tools.network_advisor.syslog_server import start_syslog_server, stop_syslog_server
 
 # Import authentication router and middleware
 from app.routers.auth import router as auth_router, AuthMiddleware, is_auth_enabled, verify_session
@@ -135,12 +136,22 @@ async def lifespan(app: FastAPI):
     await start_pulse_scheduler()
     logger.info("Network Pulse scheduler started")
 
+    # Start Syslog server (Network Advisor Diagnostics)
+    logger.info("Starting Syslog server...")
+    await start_syslog_server()
+    logger.info("Syslog server started")
+
     logger.info("UI Toolkit started successfully")
 
     yield
 
     # Shutdown
     logger.info("Shutting down UI Toolkit...")
+
+    # Stop Syslog server
+    logger.info("Stopping Syslog server...")
+    await stop_syslog_server()
+    logger.info("Syslog server stopped")
 
     # Stop Network Pulse scheduler
     logger.info("Stopping Network Pulse scheduler...")

@@ -1,7 +1,7 @@
 """
 Database models for Network Advisor
 """
-from sqlalchemy import Column, Integer, Float, String, Boolean, DateTime, ForeignKey, UniqueConstraint
+from sqlalchemy import Column, Integer, Float, String, Boolean, DateTime, ForeignKey, UniqueConstraint, Index
 from datetime import datetime, timezone
 from shared.models.base import Base
 
@@ -98,3 +98,47 @@ class AdvisorRecommendedPlacement(Base):
         DateTime,
         default=lambda: datetime.now(timezone.utc),
     )
+
+
+class SyslogEvent(Base):
+    """
+    Stores parsed syslog events from UniFi devices.
+    Used by the Diagnostics feature to diagnose client connectivity issues.
+    """
+    __tablename__ = "advisor_syslog_event"
+    __table_args__ = (
+        Index("ix_syslog_client_mac", "client_mac"),
+        Index("ix_syslog_device_mac", "device_mac"),
+        Index("ix_syslog_event_type", "event_type"),
+        Index("ix_syslog_event_time", "event_time"),
+    )
+
+    id = Column(Integer, primary_key=True, autoincrement=True)
+
+    # Source device (AP / switch)
+    device_mac = Column(String, nullable=True)
+    device_name = Column(String, nullable=True)
+    firmware = Column(String, nullable=True)
+
+    # Event classification
+    event_type = Column(String, nullable=False, default="unknown")
+    # association, disassociation, auth_failure, roaming, dhcp, radio_change, system, unknown
+
+    # Client being diagnosed
+    client_mac = Column(String, nullable=True)
+
+    # 802.11 reason / status code
+    reason_code = Column(Integer, nullable=True)
+
+    # Message details
+    detail = Column(String, nullable=True)
+    raw_message = Column(String, nullable=False)
+    process_name = Column(String, nullable=True)
+
+    # Syslog priority fields
+    facility = Column(Integer, nullable=True)
+    severity = Column(Integer, nullable=True)
+
+    # Timestamps
+    event_time = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))
+    received_at = Column(DateTime, nullable=False, default=lambda: datetime.now(timezone.utc))

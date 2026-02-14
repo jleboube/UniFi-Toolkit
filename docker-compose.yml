@@ -24,6 +24,10 @@ services:
       - UNIFI_VERIFY_SSL=${UNIFI_VERIFY_SSL:-false}
       # Tool settings
       - STALKER_REFRESH_INTERVAL=${STALKER_REFRESH_INTERVAL:-60}
+      # Syslog settings
+      - SYSLOG_ENABLED=${SYSLOG_ENABLED:-true}
+      - SYSLOG_PORT=${SYSLOG_PORT:-5514}
+      - SYSLOG_RETENTION_DAYS=${SYSLOG_RETENTION_DAYS:-7}
       # LLM settings (Ollama)
       - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
       - LLM_MODEL=${LLM_MODEL:-deepseek-r1:8b}
@@ -49,6 +53,7 @@ services:
       - unifi-toolkit-network
     ports:
       - "${HOST_PORT:-8000}:8000"
+      - "${SYSLOG_PORT:-5514}:${SYSLOG_PORT:-5514}/udp"
 
   # Caddy reverse proxy with automatic HTTPS
   # Only runs when using production profile: docker-compose --profile production up

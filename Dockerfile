@@ -46,8 +46,9 @@ ENV PATH=/home/toolkit/.local/bin:$PATH
 # Switch to non-root user
 USER toolkit
 
-# Expose port
+# Expose ports
 EXPOSE 8000
+EXPOSE 5514/udp
 
 # Health check
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \

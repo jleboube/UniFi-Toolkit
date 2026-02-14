@@ -142,3 +142,72 @@ class RecommendedPlacementResponse(BaseModel):
 class RecommendExplainResponse(BaseModel):
     explanation: str
     suggestions: List[Dict] = Field(default_factory=list)
+
+
+# ============================================
+# Diagnostics (Syslog) Models
+# ============================================
+
+class SyslogEventResponse(BaseModel):
+    """Single syslog event for timeline display."""
+    id: int
+    device_mac: Optional[str] = None
+    device_name: Optional[str] = None
+    firmware: Optional[str] = None
+    event_type: str = "unknown"
+    client_mac: Optional[str] = None
+    reason_code: Optional[int] = None
+    detail: Optional[str] = None
+    process_name: Optional[str] = None
+    facility: Optional[int] = None
+    severity: Optional[int] = None
+    event_time: str
+    received_at: str
+
+    class Config:
+        from_attributes = True
+
+
+class SyslogTimelineResponse(BaseModel):
+    """Paginated event list for the diagnostics timeline."""
+    events: List[SyslogEventResponse] = Field(default_factory=list)
+    total: int = 0
+    has_more: bool = False
+
+
+class SyslogSummary(BaseModel):
+    """Aggregated event counts by type."""
+    association: int = 0
+    disassociation: int = 0
+    auth_failure: int = 0
+    roaming: int = 0
+    dhcp: int = 0
+    radio_change: int = 0
+    system: int = 0
+    unknown: int = 0
+    total: int = 0
+
+
+class DiagnosticIssue(BaseModel):
+    """A detected connectivity issue with explanation."""
+    severity: Severity
+    title: str
+    detail: str
+
+
+class DiagnosticsResponse(BaseModel):
+    """Result of automated client diagnostics."""
+    client_mac: str
+    hours: int = 24
+    summary: SyslogSummary = Field(default_factory=SyslogSummary)
+    issues: List[DiagnosticIssue] = Field(default_factory=list)
+
+
+class SyslogStatusResponse(BaseModel):
+    """Syslog server health for UI status indicator."""
+    running: bool = False
+    enabled: bool = True
+    port: int = 5514
+    received: int = 0
+    parsed: int = 0
+    errors: int = 0
