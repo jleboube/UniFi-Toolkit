@@ -1,14 +1,14 @@
 /* Wi-Fi Stalker - Modern Dashboard Styles */
 
 :root {
-    /* Crosstalk Solutions Brand Colors */
-    --ct-blue: #2B3990;
-    --ct-orange: #F15A29;
+    /* Brand Colors */
+    --ct-blue: #3b82f6;
+    --ct-orange: #06b6d4;
     --ct-grey: #939598;
 
     /* Light Mode (default) */
-    --primary-color: #2B3990;
-    --accent-color: #F15A29;
+    --primary-color: #3b82f6;
+    --accent-color: #06b6d4;
     --secondary-color: #939598;
     --success-color: #10b981;
     --danger-color: #ef4444;
@@ -26,8 +26,8 @@
 
 /* Dark Mode - applied when data-theme="dark" is set on html element */
 :root[data-theme="dark"] {
-    --primary-color: #4B5FBB;
-    --accent-color: #F15A29;
+    --primary-color: #60a5fa;
+    --accent-color: #22d3ee;
     --secondary-color: #939598;
     --success-color: #10b981;
     --danger-color: #ef4444;
@@ -172,13 +172,13 @@ header h1 {
 }
 
 .btn-primary:hover {
-    background: #1e2d75;
+    background: #2563eb;
     transform: translateY(-1px);
     box-shadow: var(--shadow-lg);
 }
 
 :root[data-theme="dark"] .btn-primary:hover {
-    background: #5b6fc9;
+    background: #93c5fd;
 }
 
 .btn-secondary {

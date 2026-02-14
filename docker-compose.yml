@@ -1,11 +1,9 @@
 services:
   unifi-toolkit:
-    # Use pre-built image from GitHub Container Registry (recommended)
-    image: ghcr.io/crosstalk-solutions/unifi-toolkit:latest
-    # Or build locally by uncommenting below and commenting out 'image' above:
-    # build:
-    #   context: .
-    #   dockerfile: Dockerfile
+    # Build locally to include auth cookie fix for Cloudflare proxy
+    build:
+      context: .
+      dockerfile: Dockerfile
     container_name: unifi-toolkit
     restart: unless-stopped
     environment:
@@ -26,9 +24,19 @@ services:
       - UNIFI_VERIFY_SSL=${UNIFI_VERIFY_SSL:-false}
       # Tool settings
       - STALKER_REFRESH_INTERVAL=${STALKER_REFRESH_INTERVAL:-60}
+      # LLM settings (Ollama)
+      - LLM_BASE_URL=${LLM_BASE_URL:-http://host.docker.internal:11434/v1}
+      - LLM_MODEL=${LLM_MODEL:-deepseek-r1:8b}
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+      # Add your UniFi controller IP here if direct container access fails.
+      # On Docker Desktop (macOS), containers can usually reach LAN IPs
+      # directly. If not, use the socat proxy: ./unifi-proxy.sh start
+      # - "unifi-controller:192.168.100.1"
     volumes:
-      # Persist database and data
-      - ./data:/app/data
+      # Named volume for persistent data (database, floorplan uploads)
+      # Survives container restarts, rebuilds, and 'docker compose down'
+      - toolkit_data:/app/data
       # Mount .env file for configuration
       - ./.env:/app/.env:ro
     healthcheck:
@@ -39,10 +47,8 @@ services:
       start_period: 40s
     networks:
       - unifi-toolkit-network
-    # In local mode, expose port directly
-    # In production mode, Caddy handles external access
     ports:
-      - "${APP_PORT:-8000}:8000"
+      - "${HOST_PORT:-8000}:8000"
 
   # Caddy reverse proxy with automatic HTTPS
   # Only runs when using production profile: docker-compose --profile production up
@@ -66,6 +72,8 @@ services:
       - unifi-toolkit
 
 volumes:
+  toolkit_data:
+    driver: local
   caddy_data:
     driver: local
   caddy_config:

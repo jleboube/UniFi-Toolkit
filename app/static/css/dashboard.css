@@ -1,14 +1,14 @@
 /* UniFi Toolkit - Main Dashboard Styles */
 
 :root {
-    /* Crosstalk Solutions Brand Colors */
-    --ct-blue: #2B3990;
-    --ct-orange: #F15A29;
+    /* Brand Colors */
+    --ct-blue: #3b82f6;
+    --ct-orange: #06b6d4;
     --ct-grey: #939598;
 
     /* Light Mode (default) */
-    --primary-color: #2B3990;
-    --accent-color: #F15A29;
+    --primary-color: #3b82f6;
+    --accent-color: #06b6d4;
     --secondary-color: #939598;
     --success-color: #10b981;
     --background: #f9fafb;
@@ -22,8 +22,8 @@
 
 /* Dark Mode - applied when data-theme="dark" is set on html element */
 :root[data-theme="dark"] {
-    --primary-color: #4B5FBB;
-    --accent-color: #F15A29;
+    --primary-color: #60a5fa;
+    --accent-color: #22d3ee;
     --secondary-color: #939598;
     --success-color: #10b981;
     --background: #0f172a;
@@ -89,8 +89,8 @@ body {
 }
 
 .header-logo {
-    max-height: 40px;
-    width: auto;
+    height: 40px;
+    width: 40px;
 }
 
 .header h1 {
@@ -586,12 +586,12 @@ body {
 }
 
 .btn-primary:hover {
-    background: #1e2d75;
+    background: #2563eb;
     transform: translateY(-1px);
 }
 
 :root[data-theme="dark"] .btn-primary:hover {
-    background: #5b6fc9;
+    background: #93c5fd;
 }
 
 .btn-disabled,
@@ -643,37 +643,6 @@ body {
     margin-bottom: 0.5rem;
 }
 
-/* Promo Banner */
-.promo-banner {
-    max-width: 800px;
-    margin: 0 auto 2rem;
-    text-align: center;
-}
-
-.promo-banner a {
-    display: block;
-    border-radius: 12px;
-    overflow: hidden;
-    box-shadow: var(--shadow);
-    transition: transform 0.2s, box-shadow 0.2s;
-}
-
-.promo-banner a:hover {
-    transform: translateY(-2px);
-    box-shadow: var(--shadow-lg);
-}
-
-.promo-banner img {
-    width: 100%;
-    height: auto;
-    display: block;
-}
-
-@media (max-width: 768px) {
-    .promo-banner {
-        margin: 0 0 1.5rem;
-    }
-}
 
 /* Footer */
 .footer {
@@ -713,13 +682,6 @@ body {
     margin-top: 1rem;
 }
 
-.donate-link {
-    color: var(--accent-color) !important;
-}
-
-.donate-link:hover {
-    opacity: 0.8;
-}
 
 /* Header Actions */
 .header-actions {

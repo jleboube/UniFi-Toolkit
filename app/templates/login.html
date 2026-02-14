@@ -4,17 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Login - UI Toolkit</title>
-    <link rel="icon" type="image/jpeg" href="/static/images/favicon16x16.jpg">
+    <link rel="icon" type="image/svg+xml" href="/static/images/wifi-icon.svg">
     <style>
         :root {
-            /* Crosstalk Solutions Brand Colors */
-            --ct-blue: #2B3990;
-            --ct-orange: #F15A29;
+            /* Brand Colors */
+            --ct-blue: #3b82f6;
+            --ct-orange: #06b6d4;
             --ct-grey: #939598;
 
             /* Light Mode */
-            --primary-color: #2B3990;
-            --accent-color: #F15A29;
+            --primary-color: #3b82f6;
+            --accent-color: #06b6d4;
             --secondary-color: #939598;
             --background: #f9fafb;
             --surface: #ffffff;
@@ -33,8 +33,8 @@
 
         /* Dark Mode */
         :root[data-theme="dark"] {
-            --primary-color: #4B5FBB;
-            --accent-color: #F15A29;
+            --primary-color: #60a5fa;
+            --accent-color: #22d3ee;
             --secondary-color: #939598;
             --background: #0f172a;
             --surface: #1e293b;
@@ -161,11 +161,11 @@
         .form-group input:focus {
             outline: none;
             border-color: var(--primary-color);
-            box-shadow: 0 0 0 3px rgba(43, 57, 144, 0.1);
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
         }
 
         :root[data-theme="dark"] .form-group input:focus {
-            box-shadow: 0 0 0 3px rgba(75, 95, 187, 0.2);
+            box-shadow: 0 0 0 3px rgba(96, 165, 250, 0.2);
         }
 
         .form-group input::placeholder {
@@ -187,12 +187,12 @@
         }
 
         .btn-primary {
-            background: var(--ct-blue);
+            background: var(--primary-color);
             color: white;
         }
 
         .btn-primary:hover {
-            background: #1e2d75;
+            background: #2563eb;
             transform: translateY(-1px);
         }
 
@@ -201,7 +201,7 @@
         }
 
         :root[data-theme="dark"] .btn-primary:hover {
-            background: #5b6fc9;
+            background: #93c5fd;
         }
 
         .btn-primary:disabled {
@@ -296,7 +296,12 @@
     <div class="login-container">
         <div class="login-card">
             <div class="logo">
-                <img src="/static/images/2022-Crosstalk-Solutions-Logo.png" alt="Crosstalk Solutions">
+                <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="var(--primary-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                    <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                    <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                    <circle cx="12" cy="20" r="1.5" fill="var(--primary-color)" stroke="none"/>
+                </svg>
             </div>
 
             <div class="title">

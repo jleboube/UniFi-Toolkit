@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Network Advisor</title>
+    <link rel="icon" type="image/svg+xml" href="/static/images/wifi-icon.svg">
+    <link rel="stylesheet" href="/advisor/static/css/styles.css?v={{ version }}">
+    <script>
+        (function() {
+            const savedTheme = localStorage.getItem('unifi-toolkit-theme') || 'light';
+            document.documentElement.setAttribute('data-theme', savedTheme);
+        })();
+    </script>
+    <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    <script src="/advisor/static/js/app.js?v={{ version }}"></script>
+</head>
+<body>
+    <div class="container" x-data="advisor()" x-init="init()">
+
+        <!-- Header -->
+        <header class="page-header">
+            <a href="/" class="back-link">&larr; Back to Dashboard</a>
+            <h1>Network Advisor</h1>
+            <span></span>
+        </header>
+
+        <!-- Environment Profile Card -->
+        <div class="card">
+            <div class="card-header" @click="profileOpen = !profileOpen">
+                <h2>Environment Profile</h2>
+                <button class="card-toggle" :class="{ open: profileOpen }">&#9660;</button>
+            </div>
+            <div class="card-body" x-show="profileOpen" x-transition>
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="sq_ft">Square Feet</label>
+                        <input id="sq_ft" type="number" min="0" placeholder="e.g. 2000" x-model.number="profile.square_feet">
+                    </div>
+                    <div class="form-group">
+                        <label for="floors">Floors</label>
+                        <input id="floors" type="number" min="1" max="10" x-model.number="profile.floors">
+                    </div>
+                    <div class="form-group">
+                        <label for="construction">Construction Type</label>
+                        <select id="construction" x-model="profile.construction_type">
+                            <option value="wood">Wood Frame</option>
+                            <option value="drywall">Drywall</option>
+                            <option value="concrete">Concrete / Brick</option>
+                            <option value="mixed">Mixed</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="users">Number of Users</label>
+                        <input id="users" type="number" min="0" placeholder="e.g. 6" x-model.number="profile.num_users">
+                    </div>
+                    <div class="form-group">
+                        <label for="devices">Number of Devices</label>
+                        <input id="devices" type="number" min="0" placeholder="e.g. 25" x-model.number="profile.num_devices">
+                    </div>
+                    <div class="form-group">
+                        <label for="usage">Primary Usage</label>
+                        <select id="usage" x-model="profile.primary_usage">
+                            <option value="general">General</option>
+                            <option value="streaming">Streaming / Media</option>
+                            <option value="gaming">Gaming</option>
+                            <option value="work">Work / Video Calls</option>
+                        </select>
+                    </div>
+                    <div class="form-group checkbox-group">
+                        <input id="iot" type="checkbox" x-model="profile.has_iot">
+                        <label for="iot">IoT Devices Present</label>
+                    </div>
+                    <div class="form-actions">
+                        <button class="btn btn-primary" @click="saveProfile()" :disabled="saving">
+                            <template x-if="saving"><span class="loading-spinner"></span></template>
+                            Save Profile
+                        </button>
+                        <span class="save-status" x-text="saveMsg"></span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Floorplan Card -->
+        <div class="card">
+            <div class="card-header" @click="floorplanOpen = !floorplanOpen">
+                <h2>Floorplan</h2>
+                <div class="floorplan-header-actions">
+                    <template x-if="currentFloorplan && currentDirty">
+                        <button class="btn btn-primary btn-sm" @click.stop="savePlacements()" :disabled="savingPlacements">
+                            <template x-if="savingPlacements"><span class="loading-spinner"></span></template>
+                            Save Placements
+                        </button>
+                    </template>
+                    <span class="save-placements-status" x-text="savePlacementsMsg"></span>
+                    <template x-if="currentFloorplan && canRecommend">
+                        <button class="btn btn-accent btn-sm" @click.stop="runRecommend()" :disabled="recommending">
+                            <template x-if="recommending"><span class="loading-spinner"></span></template>
+                            <span x-text="recommending ? 'Recommending...' : 'Recommend'"></span>
+                        </button>
+                    </template>
+                    <template x-if="currentFloorplan">
+                        <button class="btn-danger btn-sm" @click.stop="deleteFloorplan()">Delete</button>
+                    </template>
+                    <button class="card-toggle" :class="{ open: floorplanOpen }">&#9660;</button>
+                </div>
+            </div>
+
+            <div class="card-body" x-show="floorplanOpen" x-transition>
+                <!-- Floor tabs -->
+                <template x-if="floors.length > 0">
+                    <div class="floor-tabs">
+                        <template x-for="f in floors" :key="f.floor_number">
+                            <button class="floor-tab"
+                                    :class="{ active: f.floor_number === activeFloor }"
+                                    @click="switchFloor(f.floor_number)"
+                                    x-text="floorTabLabel(f)">
+                            </button>
+                        </template>
+                        <button class="floor-tab floor-tab-add" @click="openAddFloor()">+ Add Floor</button>
+                    </div>
+                </template>
+
+                <!-- Upload zone (no floors at all) -->
+                <template x-if="floors.length === 0 && !showUploadForm">
+                    <div class="floorplan-upload-zone" @click="openAddFloor()">
+                        <div class="upload-icon">&#128208;</div>
+                        <p><strong>Upload a floorplan</strong></p>
+                        <p>PNG, JPEG, or WebP (max 10 MB)</p>
+                    </div>
+                </template>
+
+                <!-- Upload form for new floor -->
+                <template x-if="showUploadForm">
+                    <div class="floorplan-upload-zone" @click="triggerUpload()">
+                        <div class="upload-icon">&#128208;</div>
+                        <p><strong>Upload floorplan for Floor <span x-text="uploadFloorNumber"></span></strong></p>
+                        <p>PNG, JPEG, or WebP (max 10 MB)</p>
+                        <div class="upload-fields" @click.stop>
+                            <div class="upload-field-group">
+                                <label>Floor Label</label>
+                                <input type="text" placeholder="e.g. Ground Floor" x-model="uploadFloorLabel">
+                            </div>
+                            <div class="upload-field-group">
+                                <label>Square Feet</label>
+                                <input type="number" min="0" placeholder="e.g. 1500" x-model.number="uploadSquareFeet">
+                            </div>
+                            <button class="btn btn-primary btn-sm" @click="triggerUpload()" :disabled="uploadingFloorplan">
+                                <template x-if="uploadingFloorplan"><span class="loading-spinner"></span></template>
+                                Choose File
+                            </button>
+                            <button class="btn-danger btn-sm" @click="cancelAddFloor()" x-show="floors.length > 0">Cancel</button>
+                        </div>
+                        <input type="file" accept=".png,.jpg,.jpeg,.webp" x-ref="floorplanFileInput" @change="handleFloorplanUpload($event)">
+                    </div>
+                </template>
+
+                <!-- Active floor floorplan with AP placements -->
+                <template x-if="currentFloorplan && !showUploadForm">
+                    <div>
+                        <!-- Floor info bar -->
+                        <div style="display: flex; gap: 1rem; margin-bottom: 0.75rem; font-size: 0.8rem; color: var(--text-muted);">
+                            <span x-show="currentFloorplan.square_feet" x-text="currentFloorplan.square_feet + ' sq ft'"></span>
+                            <span x-text="currentFloorplan.width + ' x ' + currentFloorplan.height + ' px'"></span>
+                        </div>
+
+                        <div class="floorplan-container"
+                             x-ref="floorplanContainer"
+                             @dragover="onFloorplanDragOver($event)"
+                             @drop="onFloorplanDrop($event)"
+                             @click="closePopover()">
+                            <img :src="'/advisor/api/advisor/floorplan/image?floor=' + activeFloor + '&t=' + Date.now()" alt="Floorplan" draggable="false">
+
+                            <!-- Placed AP icons -->
+                            <template x-for="p in currentPlacements" :key="p.ap_mac">
+                                <div class="ap-icon"
+                                     :style="'left:' + p.x_percent + '%; top:' + p.y_percent + '%'"
+                                     draggable="true"
+                                     @dragstart="onIconDragStart($event, p.ap_mac)"
+                                     @click.stop="togglePopover(p.ap_mac)"
+                                     :title="getApLabel(p.ap_mac)">
+                                    <span x-text="getApLabel(p.ap_mac).substring(0, 3)"></span>
+                                    <span class="status-dot" :class="isApOnline(p.ap_mac) ? 'online' : 'offline'"></span>
+                                    <template x-if="getApClients(p.ap_mac) > 0">
+                                        <span class="client-badge" x-text="getApClients(p.ap_mac)"></span>
+                                    </template>
+                                </div>
+                            </template>
+
+                            <!-- Ghost (recommended) AP icons -->
+                            <template x-for="rec in currentRecommendations" :key="'ghost-' + rec.id">
+                                <div class="ap-icon ghost"
+                                     :style="'left:' + rec.x_percent + '%; top:' + rec.y_percent + '%'"
+                                     @click.stop="toggleGhostPopover(rec.id)"
+                                     :title="rec.reason || 'Recommended'">
+                                    <span style="font-size: 0.6rem;">+</span>
+                                </div>
+                            </template>
+
+                            <!-- Popover for selected AP -->
+                            <template x-for="p in currentPlacements" :key="'pop-' + p.ap_mac">
+                                <div x-show="selectedAp === p.ap_mac"
+                                     class="ap-popover"
+                                     :style="getPopoverStyle(p)"
+                                     @click.stop
+                                     x-transition>
+                                    <div class="pop-header" x-text="getApLabel(p.ap_mac)"></div>
+                                    <div class="pop-row">
+                                        <span>Model</span>
+                                        <span class="pop-val" x-text="getApModel(p.ap_mac)"></span>
+                                    </div>
+                                    <div class="pop-row">
+                                        <span>Status</span>
+                                        <span class="pop-val" x-text="isApOnline(p.ap_mac) ? 'Online' : 'Offline'"></span>
+                                    </div>
+                                    <div class="pop-row">
+                                        <span>Clients</span>
+                                        <span class="pop-val" x-text="getApClients(p.ap_mac)"></span>
+                                    </div>
+                                    <div class="pop-row">
+                                        <span>MAC</span>
+                                        <span class="pop-val" x-text="p.ap_mac.slice(-8)"></span>
+                                    </div>
+                                    <div class="pop-actions">
+                                        <select @change="reassignAp(p.ap_mac, $event.target.value); $event.target.value = p.ap_mac">
+                                            <template x-for="ap in apList" :key="ap.mac">
+                                                <option :value="ap.mac" :selected="ap.mac === p.ap_mac" x-text="(ap.name || ap.mac) + (ap.mac === p.ap_mac ? ' (current)' : '')"></option>
+                                            </template>
+                                        </select>
+                                        <button class="btn-remove" @click="removePlacement(p.ap_mac)">Remove</button>
+                                    </div>
+                                </div>
+                            </template>
+
+                            <!-- Ghost popover -->
+                            <template x-for="rec in currentRecommendations" :key="'gpop-' + rec.id">
+                                <div x-show="selectedGhost === rec.id"
+                                     class="ghost-popover"
+                                     :style="getGhostPopoverStyle(rec)"
+                                     @click.stop
+                                     x-transition>
+                                    <div class="ghost-reason" x-text="rec.reason || 'Recommended position'"></div>
+                                    <div class="ghost-actions">
+                                        <button class="btn-ghost-accept" @click="acceptGhost(rec.id)">Accept</button>
+                                        <button class="btn-ghost-dismiss" @click="dismissGhost(rec.id)">Dismiss</button>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+
+                        <!-- Explain with AI button + explanation -->
+                        <template x-if="currentRecommendations.length > 0">
+                            <div>
+                                <div style="margin-top: 0.75rem;">
+                                    <button class="btn btn-accent btn-sm" @click="runExplain()" :disabled="explaining">
+                                        <template x-if="explaining"><span class="loading-spinner"></span></template>
+                                        <span x-text="explaining ? 'Thinking...' : 'Explain with AI'"></span>
+                                    </button>
+                                </div>
+                                <template x-if="explanation">
+                                    <div class="llm-explanation">
+                                        <div class="llm-explanation-header">AI Placement Reasoning</div>
+                                        <div x-text="explanation"></div>
+                                    </div>
+                                </template>
+                            </div>
+                        </template>
+
+                        <!-- Unplaced AP chips -->
+                        <div class="ap-chip-list">
+                            <template x-if="apList.length === 0">
+                                <p style="color: var(--text-muted); font-size: 0.85rem;">Run analysis to load APs for placement.</p>
+                            </template>
+                            <template x-if="unplacedAps.length > 0">
+                                <div>
+                                    <div class="ap-chip-list-title">Unplaced APs — drag onto floorplan</div>
+                                    <div class="ap-chips">
+                                        <template x-for="ap in unplacedAps" :key="ap.mac">
+                                            <div class="ap-chip"
+                                                 draggable="true"
+                                                 @dragstart="onChipDragStart($event, ap.mac)">
+                                                <span class="dot" :class="ap.state === 1 ? 'online' : 'offline'"></span>
+                                                <span x-text="ap.name || ap.mac"></span>
+                                            </div>
+                                        </template>
+                                    </div>
+                                </div>
+                            </template>
+                            <template x-if="apList.length > 0 && unplacedAps.length === 0">
+                                <p style="color: var(--text-muted); font-size: 0.85rem;">All APs placed.</p>
+                            </template>
+                        </div>
+                    </div>
+                </template>
+            </div>
+        </div>
+
+        <!-- Analysis Section -->
+        <div class="card">
+            <div class="card-header" style="cursor: default;">
+                <h2>Network Analysis</h2>
+                <button class="btn btn-accent" @click="runAnalysis()" :disabled="analyzing">
+                    <template x-if="analyzing"><span class="loading-spinner"></span></template>
+                    <span x-text="analyzing ? 'Analyzing...' : 'Analyze My Network'"></span>
+                </button>
+            </div>
+
+            <!-- Error -->
+            <div class="error-msg" x-show="analysisError" x-text="analysisError" x-transition></div>
+
+            <!-- Results -->
+            <template x-if="result">
+                <div class="card-body">
+                    <!-- Score + Snapshot -->
+                    <div class="score-section">
+                        <div class="score-gauge">
+                            <svg viewBox="0 0 120 120">
+                                <circle class="track" cx="60" cy="60" r="50"/>
+                                <circle class="fill"  cx="60" cy="60" r="50"
+                                        :stroke="scoreColor"
+                                        :stroke-dasharray="circumference"
+                                        :stroke-dashoffset="scoreDash"/>
+                            </svg>
+                            <div class="score-value">
+                                <span class="number" :style="'color:' + scoreColor" x-text="result.score"></span>
+                                <span class="label">Health</span>
+                            </div>
+                        </div>
+
+                        <div class="score-summary">
+                            <div class="snapshot-grid">
+                                <div class="snapshot-item">
+                                    <div class="val" x-text="result.snapshot.total_clients"></div>
+                                    <div class="lbl">Clients</div>
+                                </div>
+                                <div class="snapshot-item">
+                                    <div class="val" x-text="result.snapshot.aps_online + '/' + result.snapshot.ap_count"></div>
+                                    <div class="lbl">APs Online</div>
+                                </div>
+                                <div class="snapshot-item">
+                                    <div class="val" x-text="result.snapshot.wireless_clients"></div>
+                                    <div class="lbl">Wireless</div>
+                                </div>
+                                <div class="snapshot-item">
+                                    <div class="val" x-text="result.snapshot.wired_clients"></div>
+                                    <div class="lbl">Wired</div>
+                                </div>
+                                <div class="snapshot-item">
+                                    <div class="val" x-text="result.snapshot.ssid_list.length"></div>
+                                    <div class="lbl">SSIDs</div>
+                                </div>
+                                <div class="snapshot-item">
+                                    <div class="val" x-text="result.recommendations.length"></div>
+                                    <div class="lbl">Findings</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendations -->
+                    <template x-if="result.recommendations.length === 0">
+                        <div class="empty-state">
+                            <p>No issues found. Your network looks great!</p>
+                        </div>
+                    </template>
+
+                    <template x-for="(recs, cat) in groupedRecs()" :key="cat">
+                        <div class="rec-group">
+                            <div class="rec-group-title" x-text="cat"></div>
+                            <template x-for="rec in recs" :key="rec.title">
+                                <div class="rec-item" :class="rec.severity">
+                                    <span class="rec-badge" :class="rec.severity" x-text="rec.severity"></span>
+                                    <div class="rec-content">
+                                        <div class="rec-title" x-text="rec.title"></div>
+                                        <div class="rec-detail" x-text="rec.detail"></div>
+                                    </div>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+                </div>
+            </template>
+
+            <!-- Empty state before analysis -->
+            <template x-if="!result && !analyzing && !analysisError">
+                <div class="card-body">
+                    <div class="empty-state">
+                        <p>Click "Analyze My Network" to scan your UniFi network and get optimization recommendations.</p>
+                        <p style="margin-top: 0.5rem; font-size: 0.85rem;">Saving an environment profile first improves the accuracy of recommendations.</p>
+                    </div>
+                </div>
+            </template>
+        </div>
+
+        <footer class="page-footer">
+            Network Advisor v{{ version }}
+        </footer>
+    </div>
+</body>
+</html>

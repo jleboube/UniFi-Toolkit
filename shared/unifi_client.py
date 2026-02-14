@@ -1738,17 +1738,11 @@ class UniFiClient:
             logger.error(f"Failed to get top clients: {e}")
             return []
 
-    def __del__(self):
-        """
-        Cleanup when object is destroyed
-        """
-        # Note: Can't use await in __del__, so we just close the session
-        if self._session and not self._session.closed:
-            # Schedule the close operation
-            try:
-                import asyncio
-                loop = asyncio.get_event_loop()
-                if loop.is_running():
-                    loop.create_task(self._session.close())
-            except:
-                pass
+    async def __aenter__(self):
+        """Support async context manager usage."""
+        await self.connect()
+        return self
+
+    async def __aexit__(self, exc_type, exc_val, exc_tb):
+        """Ensure cleanup when used as async context manager."""
+        await self.disconnect()

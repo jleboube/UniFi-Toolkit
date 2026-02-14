@@ -29,11 +29,40 @@ templates = Jinja2Templates(directory=str(BASE_DIR / "templates"))
 # In-memory session store (simple, works for single-user)
 # Sessions are lost on restart, which is acceptable for single-user deployment
 _sessions: dict = {}
+_last_session_cleanup: datetime = datetime.utcnow()
+SESSION_CLEANUP_INTERVAL = 3600  # Clean up expired sessions every hour
 
 # Rate limiting for login attempts
 _login_attempts: dict = {}  # {ip: [(timestamp, success), ...]}
 RATE_LIMIT_WINDOW = 300  # 5 minutes
 RATE_LIMIT_MAX_ATTEMPTS = 5
+
+
+def _cleanup_expired_sessions():
+    """Remove expired sessions and stale rate-limit entries to prevent memory growth."""
+    global _last_session_cleanup
+    now = datetime.utcnow()
+
+    if (now - _last_session_cleanup).total_seconds() < SESSION_CLEANUP_INTERVAL:
+        return
+
+    _last_session_cleanup = now
+
+    # Remove expired sessions
+    expired = [token for token, session in _sessions.items() if now > session["expires_at"]]
+    for token in expired:
+        del _sessions[token]
+    if expired:
+        logger.debug(f"Cleaned up {len(expired)} expired session(s)")
+
+    # Remove stale rate-limit entries
+    window_start = now - timedelta(seconds=RATE_LIMIT_WINDOW)
+    stale_ips = [
+        ip for ip, attempts in _login_attempts.items()
+        if all(ts <= window_start for ts, _ in attempts)
+    ]
+    for ip in stale_ips:
+        del _login_attempts[ip]
 
 
 def is_auth_enabled() -> bool:
@@ -64,6 +93,9 @@ def create_session(username: str) -> str:
 
 def verify_session(token: str) -> Optional[dict]:
     """Verify session token is valid and not expired"""
+    # Periodically clean up all expired sessions and stale rate-limit data
+    _cleanup_expired_sessions()
+
     session = _sessions.get(token)
     if not session:
         return None
@@ -210,12 +242,17 @@ async def login(
     token = create_session(username)
 
     # Redirect to dashboard with session cookie
+    # Detect if request came over HTTPS (directly or via reverse proxy like Cloudflare)
+    is_secure = (
+        request.url.scheme == "https"
+        or request.headers.get("x-forwarded-proto") == "https"
+    )
     response = RedirectResponse(url="/", status_code=303)
     response.set_cookie(
         key="session_token",
         value=token,
         httponly=True,
-        secure=True,  # HTTPS only in production
+        secure=is_secure,
         samesite="lax",
         max_age=7 * 24 * 60 * 60  # 7 days
     )
@@ -256,7 +293,7 @@ class AuthMiddleware(BaseHTTPMiddleware):
     CSRF_PROTECTED_METHODS = {"POST", "PUT", "DELETE", "PATCH"}
 
     # API paths that need CSRF protection (when using protected methods)
-    API_PREFIXES = ["/api/", "/stalker/api/", "/threats/api/", "/pulse/api/"]
+    API_PREFIXES = ["/api/", "/stalker/api/", "/threats/api/", "/pulse/api/", "/advisor/api/"]
 
     # Paths exempt from CSRF (login form uses traditional form submission)
     CSRF_EXEMPT_PATHS = ["/login"]

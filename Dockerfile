@@ -23,12 +23,13 @@ FROM python:3.12-slim
 # Set working directory
 WORKDIR /app
 
-# Install curl for health checks
+# Install curl for health checks and Pillow runtime libraries
 RUN apt-get update && apt-get install -y --no-install-recommends \
-    curl \
+    curl libjpeg62-turbo zlib1g libpng16-16 \
     && rm -rf /var/lib/apt/lists/*
 
 # Create non-root user for security
+# /app/data is a Docker volume mount point - ensure it exists with correct ownership
 RUN useradd -m -u 1000 toolkit && \
     mkdir -p /app/data && \
     chown -R toolkit:toolkit /app

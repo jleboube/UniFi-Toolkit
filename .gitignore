@@ -35,9 +35,13 @@ env/
 *~
 .DS_Store
 
-# Environment variables
+# Environment variables - NEVER commit .env with secrets
 .env
 .env.local
+.env.development
+.env.production
+.env.*.local
+!.env.example
 
 # Database
 *.db
@@ -81,4 +85,5 @@ docker-compose.override.yml
 /drafts/
 /docs/ROADMAP.md
 CLAUDE.md
+AGENTS.md
 .claude/

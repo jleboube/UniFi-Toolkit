@@ -28,6 +28,25 @@ class WebSocketManager:
             self.active_connections.remove(websocket)
             logger.info(f"WebSocket disconnected. Total connections: {len(self.active_connections)}")
 
+    async def _broadcast_message(self, message: dict):
+        """
+        Send a message to all connected clients, cleaning up dead connections.
+        Iterates over a snapshot of connections to avoid mutation during iteration.
+        """
+        if not self.active_connections:
+            return
+
+        disconnected = []
+        for connection in list(self.active_connections):
+            try:
+                await connection.send_json(message)
+            except Exception as e:
+                logger.error(f"Error sending to WebSocket: {e}")
+                disconnected.append(connection)
+
+        for connection in disconnected:
+            self.disconnect(connection)
+
     async def broadcast_device_update(self, device_data: dict):
         """
         Broadcast device update to all connected clients
@@ -35,26 +54,10 @@ class WebSocketManager:
         Args:
             device_data: Dictionary containing device information
         """
-        if not self.active_connections:
-            return
-
-        message = {
+        await self._broadcast_message({
             "type": "device_update",
             "device": device_data
-        }
-
-        # Send to all connected clients
-        disconnected = []
-        for connection in self.active_connections:
-            try:
-                await connection.send_json(message)
-            except Exception as e:
-                logger.error(f"Error sending to WebSocket: {e}")
-                disconnected.append(connection)
-
-        # Remove disconnected clients
-        for connection in disconnected:
-            self.disconnect(connection)
+        })
 
     async def broadcast(self, data: dict):
         """
@@ -63,19 +66,7 @@ class WebSocketManager:
         Args:
             data: Dictionary to send as JSON
         """
-        if not self.active_connections:
-            return
-
-        disconnected = []
-        for connection in self.active_connections:
-            try:
-                await connection.send_json(data)
-            except Exception as e:
-                logger.error(f"Error sending to WebSocket: {e}")
-                disconnected.append(connection)
-
-        for connection in disconnected:
-            self.disconnect(connection)
+        await self._broadcast_message(data)
 
     async def broadcast_status_update(self, status_data: dict):
         """
@@ -84,26 +75,10 @@ class WebSocketManager:
         Args:
             status_data: Dictionary containing status information
         """
-        if not self.active_connections:
-            return
-
-        message = {
+        await self._broadcast_message({
             "type": "status_update",
             "status": status_data
-        }
-
-        # Send to all connected clients
-        disconnected = []
-        for connection in self.active_connections:
-            try:
-                await connection.send_json(message)
-            except Exception as e:
-                logger.error(f"Error sending to WebSocket: {e}")
-                disconnected.append(connection)
-
-        # Remove disconnected clients
-        for connection in disconnected:
-            self.disconnect(connection)
+        })
 
 
 # Global WebSocket manager instance

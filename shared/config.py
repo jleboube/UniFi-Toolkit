@@ -35,6 +35,10 @@ class ToolkitSettings(BaseSettings):
     # Tool-specific settings
     stalker_refresh_interval: int = 60
 
+    # LLM settings (Ollama via OpenAI-compatible API)
+    llm_base_url: str = "http://host.docker.internal:11434/v1"
+    llm_model: str = "deepseek-r1:8b"
+
     # Server settings
     app_port: int = 8000
 

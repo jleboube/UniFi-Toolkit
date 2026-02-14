@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>UI Toolkit - Dashboard</title>
-    <link rel="icon" type="image/jpeg" href="/static/images/favicon16x16.jpg">
+    <link rel="icon" type="image/svg+xml" href="/static/images/wifi-icon.svg">
     <link rel="stylesheet" href="/static/css/dashboard.css">
     <script>
         // Apply saved theme immediately to prevent flash
@@ -20,7 +20,12 @@
         <header class="header">
             <div class="header-content">
                 <div class="header-left">
-                    <img src="/static/images/2022-Crosstalk-Solutions-Logo.png" alt="Crosstalk Solutions" class="header-logo">
+                    <svg class="header-logo" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="var(--primary-color)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M1.42 9a16 16 0 0 1 21.16 0"/>
+                        <path d="M5 12.55a11 11 0 0 1 14.08 0"/>
+                        <path d="M8.53 16.11a6 6 0 0 1 6.95 0"/>
+                        <circle cx="12" cy="20" r="1.5" fill="var(--primary-color)" stroke="none"/>
+                    </svg>
                 </div>
                 <div class="header-center">
                     <h1>UI Toolkit</h1>
@@ -367,25 +372,24 @@
                     </div>
                 </div>
 
+                <!-- Network Advisor Tool -->
                 <div class="tool-card">
-                    <div class="tool-icon tool-icon-image">
-                        <img src="/static/images/ui-product-selector-logo-280x80.png" alt="UI Product Selector">
-                    </div>
-                    <h2>UI Product Selector</h2>
+                    <div class="tool-icon">🧭</div>
+                    <h2>Network Advisor</h2>
                     <p class="tool-description">
-                        Build the perfect UniFi network. Select products, create shareable builds,
-                        and get recommendations tailored to your needs. Completely free.
+                        Analyze your UniFi network against your environment profile and get
+                        actionable optimization recommendations for coverage, security, and performance.
                     </p>
                     <div class="tool-features">
-                        <span class="feature-badge">Product Selection</span>
-                        <span class="feature-badge">Build Sharing</span>
-                        <span class="feature-badge">Community</span>
+                        <span class="feature-badge">Coverage Analysis</span>
+                        <span class="feature-badge">Security Audit</span>
+                        <span class="feature-badge">Optimization Tips</span>
                     </div>
                     <div class="tool-bottom">
                         <div class="tool-actions">
-                            <a href="https://uiproductselector.com" target="_blank" class="btn btn-primary">Open UI Product Selector</a>
+                            <a href="/advisor/" class="btn btn-primary">Open Network Advisor</a>
                         </div>
-                        <div class="tool-version">&nbsp;</div>
+                        <div class="tool-version">v{{ advisor_version }}</div>
                     </div>
                 </div>
             </div>
@@ -412,7 +416,7 @@
                         <li>Select a tool from the grid above</li>
                         <li>Configure your UniFi controller connection</li>
                         <li>Start using the tool's features</li>
-                        <li>If you like this project, consider <a href="https://ko-fi.com/crosstalk" target="_blank">buying me a coffee</a>!</li>
+                        <li>Explore each tool's features and webhooks</li>
                     </ol>
                     <p>
                         Each tool has its own configuration and data, but they all leverage
@@ -431,30 +435,16 @@
                 </div>
             </div>
 
-            <!-- Rogue Support Banner -->
-            <div class="promo-banner">
-                <a href="https://Rogue.Support" target="_blank" rel="noopener noreferrer" title="Rogue Support - Networking Consultation for Home Users">
-                    <img src="/static/images/RS-banner-new3-1200x400.png" alt="Rogue Support - Your Uber for Computer Networking">
-                </a>
-            </div>
         </main>
 
         <!-- Footer -->
         <footer class="footer">
-            <p>
-                <a href="https://github.com/Crosstalk-Solutions/unifi-toolkit" target="_blank">UI Toolkit</a>
-                v{{ app_version }} | by
-                <a href="https://www.crosstalksolutions.com" target="_blank">Crosstalk Solutions</a>
-            </p>
+            <p>UI Toolkit v{{ app_version }}</p>
             <p class="footer-links">
-                <a href="/health">Health Check</a> |
-                <a href="#" id="report-issue-link" target="_blank">Report Issue</a> |
-                <a href="https://github.com/Crosstalk-Solutions/unifi-toolkit#readme" target="_blank">Documentation</a> |
-                <a href="https://ko-fi.com/crosstalk" target="_blank" class="donate-link">☕ Buy Me a Coffee</a>
+                <a href="/health">Health Check</a>
             </p>
             <p class="footer-disclaimer">
-                This project is not affiliated with, endorsed by, or sponsored by Ubiquiti Inc.
-                UniFi is a trademark of Ubiquiti Inc.
+                Not affiliated with Ubiquiti Inc. UniFi is a trademark of Ubiquiti Inc.
             </p>
         </footer>
     </div>
@@ -1033,91 +1023,6 @@
             }, 5000);
         })();
 
-        // Report Issue Link Builder
-        (function() {
-            const reportLink = document.getElementById('report-issue-link');
-            const GITHUB_REPO = 'https://github.com/Crosstalk-Solutions/unifi-toolkit';
-
-            reportLink.addEventListener('click', async function(e) {
-                e.preventDefault();
-
-                // Build issue body with system info
-                let body = `## Description
-<!-- Please describe the issue you're experiencing -->
-
-
-## Steps to Reproduce
-<!-- What steps lead to the issue? -->
-1.
-2.
-3.
-
-## Expected Behavior
-<!-- What did you expect to happen? -->
-
-
-## Actual Behavior
-<!-- What actually happened? -->
-
-
-## Environment
-`;
-
-                try {
-                    // Fetch debug info from API
-                    const response = await fetch('/api/debug-info');
-                    const info = await response.json();
-
-                    // Add app versions
-                    body += `- **App Version:** ${info.app_version}\n`;
-                    body += `- **Tool Versions:**\n`;
-                    body += `  - Wi-Fi Stalker: ${info.tool_versions.wifi_stalker}\n`;
-                    body += `  - Threat Watch: ${info.tool_versions.threat_watch}\n`;
-                    body += `  - Network Pulse: ${info.tool_versions.network_pulse}\n`;
-
-                    // Add deployment info
-                    body += `- **Deployment:**\n`;
-                    body += `  - Type: ${info.deployment.type}\n`;
-                    body += `  - Docker: ${info.deployment.docker ? 'Yes' : 'No'}\n`;
-                    body += `  - Python: ${info.deployment.python_version}\n`;
-
-                    // Add gateway info if available
-                    if (info.gateway.model) {
-                        body += `- **Gateway:**\n`;
-                        body += `  - Model: ${info.gateway.model}`;
-                        if (info.gateway.name) {
-                            body += ` (${info.gateway.name})`;
-                        }
-                        body += `\n`;
-                        body += `  - UniFi OS: ${info.gateway.is_unifi_os ? 'Yes' : 'No'}\n`;
-                        body += `  - IDS/IPS Support: ${info.gateway.supports_ids_ips ? 'Yes' : 'No'}\n`;
-                        if (info.gateway.ips_mode) {
-                            body += `  - IPS Mode: ${info.gateway.ips_mode}\n`;
-                        }
-                    } else {
-                        body += `- **Gateway:** Not configured or not connected\n`;
-                    }
-
-                } catch (error) {
-                    // If we can't fetch debug info, just include basic info
-                    body += `- **App Version:** {{ app_version }}\n`;
-                    body += `- _(Could not fetch additional debug info)_\n`;
-                }
-
-                // Add browser info (client-side)
-                body += `- **Browser:** ${navigator.userAgent}\n`;
-
-                // Build the GitHub URL
-                const issueUrl = `${GITHUB_REPO}/issues/new?` + new URLSearchParams({
-                    title: '',
-                    body: body,
-                    labels: 'bug'
-                }).toString();
-
-                // Open in new tab
-                window.open(issueUrl, '_blank');
-            });
-        })();
     </script>
 </body>
 </html>

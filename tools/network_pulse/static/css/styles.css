@@ -5,14 +5,14 @@
    CSS Variables - Theme Support
    ============================================ */
 :root {
-    /* Crosstalk Solutions Brand Colors */
-    --ct-blue: #2B3990;
-    --ct-orange: #F15A29;
+    /* Brand Colors */
+    --ct-blue: #3b82f6;
+    --ct-orange: #06b6d4;
     --ct-grey: #939598;
 
     /* Light Mode Colors */
-    --primary-color: #2B3990;
-    --accent-color: #F15A29;
+    --primary-color: #3b82f6;
+    --accent-color: #06b6d4;
     --background: #f0f2f5;
     --surface: #ffffff;
     --surface-alt: #f8f9fa;
@@ -32,8 +32,8 @@
 
 /* Dark Mode - Default for monitoring displays */
 :root[data-theme="dark"] {
-    --primary-color: #4B5FBB;
-    --accent-color: #F15A29;
+    --primary-color: #60a5fa;
+    --accent-color: #22d3ee;
     --background: #0f172a;
     --surface: #1e293b;
     --surface-alt: #334155;
