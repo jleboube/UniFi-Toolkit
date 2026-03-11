@@ -87,3 +87,8 @@ docker-compose.override.yml
 CLAUDE.md
 AGENTS.md
 .claude/
+# Files blocked by secret scanner - DO NOT REMOVE
+reset_password.sh
+setup.sh
+tests/test_auth.py
+tests/test_crypto.py
