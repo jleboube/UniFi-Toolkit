@@ -1,4 +1,4 @@
-fastapi>=0.115.6
+fastapi>=0.128.8
 uvicorn[standard]>=0.32.0
 aiounifi==85
 sqlalchemy>=2.0.36
