@@ -15,7 +15,7 @@ starlette>=0.47.2
 bcrypt>=4.0.0
 python-multipart>=0.0.6
 itsdangerous>=2.1.0
-Pillow>=10.0.0
+Pillow>=11.3.0
 openai>=1.0.0
 
 # Security: Minimum versions to address known CVEs
